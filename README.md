@@ -16,13 +16,11 @@ One mouse and keyboard for two Windows PCs on the same network.
 - أيقونة جنب الساعة بتتغير لونها حسب الحالة، ويقدر يشتغل مع الويندوز.
 
 ## التسطيب (على الجهازين)
-1. فك ضغط الملفات في أي فولدر.
+1. نزّل آخر نسخة من [Releases](https://github.com/abanoubnasser1/KM/releases/latest) وفك ضغطها كلها.
 2. دبل كليك على **`Install KM.cmd`**.
-   - لو الويندوز (Smart App Control) منعه: افتح الفولدر، واكتب السطر ده في شريط العنوان فوق ودوس Enter:
-     `powershell -ExecutionPolicy Bypass -File install_km.ps1`
+   - لو الويندوز (Smart App Control) منعه: سطّب Python 3.10 أو أحدث (`winget install -e --id Python.Python.3.12`)، وبعدين دبل كليك على `setup_km.pyw`.
    - لو Python مش موجود، بينزّله من python.org ويسطّبه لوحده (من غير صلاحيات أدمن).
    - بعدها بيسطّب KM، ويعمل أيقونة على سطح المكتب وفي Start، ويخليه يشتغل مع الويندوز، ويفتحه.
-   - لو Python متسطّب أصلاً، تقدر بدل كده تعمل دبل كليك على `setup_km.pyw`.
 3. اكتب **نفس الرقم السري** على الجهازين، واختار مكان الجهاز التاني.
 4. أول مرة الويندوز هيسأل عن الـ Firewall: اختار **Allow** للشبكات الخاصة (Private).
 

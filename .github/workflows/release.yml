@@ -1,0 +1,19 @@
+name: release
+# Pushing a tag such as v4.1 creates a release with a ready-to-install zip.
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the zip and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          git archive --format=zip --prefix=KM/ -o "KM-Setup-$TAG.zip" HEAD
+          gh release create "$TAG" "KM-Setup-$TAG.zip" --repo "$GITHUB_REPOSITORY" --title "KM ${TAG#v}" --notes-file .github/release-notes.md
