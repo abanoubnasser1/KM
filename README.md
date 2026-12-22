@@ -20,7 +20,7 @@ One mouse and keyboard for two Windows PCs on the same network, as if their scre
 ## Installation (on both PCs)
 
 1. Download `KM-Setup` from the [releases page](https://github.com/abanoubnasser1/KM/releases/latest) and extract it to any folder.
-2. Double-click **`Install KM.cmd`**. It installs KM, adds icons to the desktop and Start menu, sets it to start with Windows, and opens it.
+2. Double-click **`Install KM.cmd`**. A setup window opens: click **Install KM**. It adds icons to the desktop and Start menu, sets KM to start with Windows, and opens it.
    - If Python is missing, it is downloaded from python.org and installed for you (no administrator rights needed).
    - If Python is already installed, you can double-click `setup_km.pyw` instead.
 3. Enter **the same PIN** on both PCs, and choose where the other PC sits.

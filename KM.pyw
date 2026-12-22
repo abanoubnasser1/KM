@@ -30,7 +30,7 @@ import km_core as core  # noqa: E402
 import km_win as win  # noqa: E402
 import km_window  # noqa: E402
 
-VERSION = "4.1"
+VERSION = "4.2"
 with open(os.path.join(HERE, "km_page.html"), encoding="utf-8") as _f:
     PAGE = _f.read()
 STATE_NAMES = {0: "متوقف", 1: "بيدوّر على الجهاز التاني", 2: "متصل",

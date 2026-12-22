@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KM setup</title>
+<style>
+:root{--bg:#f3f4fb;--ink:#1e1b4b;--muted:#5d6379;--line:#e5e7f2;--acc:#5b5bf0;--bad:#be123c}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg)}
+body{font:15px/1.55 "Segoe UI",Tahoma,sans-serif;color:var(--ink);user-select:none;cursor:default;display:flex;flex-direction:column}
+header{flex:none;color:#fff;background:linear-gradient(100deg,#6d6af6,#4f46e5 60%,#6d3be8);-webkit-app-region:drag;padding:0 0 26px 30px}
+#x{display:block;margin-left:auto;width:46px;height:40px;border:0;background:none;color:#fff;-webkit-app-region:no-drag;padding:0}
+#x:hover{background:#e81123}#x svg{width:10px;height:10px;fill:none;stroke:currentColor}
+.top{display:flex;gap:18px;align-items:center;padding-right:30px}.top img{width:64px;height:64px;pointer-events:none}
+h1{font-size:25px;line-height:1.2;margin:0 0 3px}.top p{margin:0}
+main{flex:1;padding:24px 30px 0;overflow:auto}
+section{display:none}body[data-s=ask] .ask,body[data-s=busy] .busy,body[data-s=done] .done,body[data-s=fail] .fail,body[data-s=remove] .remove,body[data-s=removed] .removed{display:block}
+ul,ol{margin:0;padding-left:20px}li{margin-bottom:8px}
+p{margin:0 0 12px}
+.me{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:18px;display:flex;gap:16px;align-items:center;justify-content:space-between}
+.me p{margin:0;color:var(--muted);font-size:14px}.me b{color:var(--ink);display:block;font-size:15px}
+footer{flex:none;display:flex;justify-content:flex-end;gap:10px;padding:16px 30px 22px}
+button.b{height:40px;border:0;border-radius:10px;padding:0 20px;font:600 15px "Segoe UI",sans-serif;cursor:pointer;background:#e4e6fb;color:#3d3bc4;white-space:nowrap}
+button.b:hover{background:#d7daf9}button.p{background:var(--acc);color:#fff}button.p:hover{background:#4a48dc}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}#x:focus-visible{outline-color:#fff;outline-offset:-4px}
+footer .b{display:none}body[data-s=ask] .a,body[data-s=done] .d,body[data-s=fail] .c,body[data-s=removed] .c,body[data-s=remove] .r{display:block!important}
+.bar{height:8px;border-radius:9px;background:#dfe2f6;overflow:hidden}.bar i{display:block;height:100%;width:35%;border-radius:9px;background:var(--acc);animation:go 1.1s infinite ease-in-out alternate}
+@keyframes go{to{transform:translateX(186%)}}
+#err{color:var(--bad);white-space:pre-wrap;user-select:text}#old:empty{display:none}
+</style>
+</head>
+<body data-s="%%STATE%%">
+<header><button id="x" aria-label="Close"><svg viewBox="0 0 10 10"><path d="M0 0l10 10M10 0L0 10"/></svg></button>
+<div class="top"><img src="/icon.png" alt=""><div><h1 id="t">KM</h1><p>One mouse and keyboard for two PCs</p></div></div></header>
+<main>
+<section class="ask"><p>Setup will:</p><ul><li>Put KM in your own programs folder, with no administrator rights</li><li>Add an icon to the desktop and the Start menu</li><li>Start KM together with Windows</li></ul></section>
+<section class="busy"><p>Copying KM and making the shortcuts.</p><div class="bar"><i></i></div></section>
+<section class="done"><ol><li>When Windows asks about the firewall, choose <b>Allow</b>.</li><li>Install KM on the other PC the same way, then type the same PIN on both.</li></ol><p id="old" style="margin-top:12px"></p>
+<div class="me"><p><b>I'm Abanoub Nasser, and I made KM</b>There are more free tools on my website, along with my design work.</p><button class="b" id="site">Visit abanoubnasser.com</button></div></section>
+<section class="fail"><p>Nothing else was changed. The reason:</p><p id="err"></p></section>
+<section class="remove"><p>This removes KM, its shortcuts and its settings from this PC. The files you received in Downloads\KM stay where they are.</p></section>
+<section class="removed"><p>KM was removed from this PC. The files you received in Downloads\KM are still there.</p></section>
+</main>
+<footer><button class="b a" id="no">Cancel</button><button class="b p a" id="go">Install KM</button><button class="b p d" id="fin">Finish</button><button class="b p c" id="cl">Close</button><button class="b r" id="keep">Keep KM</button><button class="b p r" id="rm">Remove KM</button></footer>
+<script>
+const $=i=>document.getElementById(i),T={ask:'Install KM',busy:'Installing KM',done:'KM is installed',fail:'KM could not be installed',remove:'Remove KM?',removed:'KM is gone'};
+const show=s=>{document.body.dataset.s=s;$('t').textContent=T[s];const b=[...document.querySelectorAll('footer .p')].find(b=>getComputedStyle(b).display!='none');if(b)b.focus()};
+const post=a=>fetch('/api/'+a,{method:'POST',headers:{'X-KM-Token':'%%TOKEN%%'}}).then(r=>r.json());
+const run=async a=>{show('busy');let r;try{r=await post(a)}catch(e){r={error:String(e)}}
+ if(r.error){$('err').textContent=r.error;show('fail')}else{$('old').textContent=r.note||'';show(a=='install'?'done':'removed')}};
+$('go').onclick=()=>run('install');$('rm').onclick=()=>run('uninstall');$('site').onclick=()=>post('site');
+for(const i of ['x','no','fin','cl','keep'])$(i).onclick=()=>post('close');
+show(document.body.dataset.s);
+if(window.chrome&&chrome.webview)requestAnimationFrame(()=>chrome.webview.postMessage('ready'));
+</script>
+</body>
+</html>

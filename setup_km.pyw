@@ -2,6 +2,9 @@
 
   pythonw setup_km.pyw              install (or update) and start KM
   pythonw setup_km.pyw --uninstall  remove KM
+
+It shows a window in KM's own style (setup_page.html), or plain Windows messages where WebView2 is missing.
+--quiet asks and shows nothing. --test-dir DIR installs only into DIR: no registry, no shortcuts outside it.
 """
 import ctypes
 import ctypes.wintypes as wt
@@ -15,7 +18,10 @@ import uuid
 import winreg
 
 SRC = os.path.dirname(os.path.abspath(__file__))
-FILES = ["KM.pyw", "km_core.py", "km_win.py", "km_window.py", "km_page.html", "KM.ico", "setup_km.pyw"]
+FILES = ["KM.pyw", "km_core.py", "km_win.py", "km_window.py", "km_page.html", "KM.ico", "KM.png",
+         "setup_km.pyw", "setup_page.html"]
+VERSION = "4.2"
+WEBSITE = "https://abanoubnasser.com/"
 RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
 UNINST_KEY = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\KM"
 TEST_DIR = sys.argv[sys.argv.index("--test-dir") + 1] if "--test-dir" in sys.argv else None
@@ -29,7 +35,7 @@ def msg(text, ask=False, error=False):
         print(text)
         return True
     flags = (0x4 | 0x20 if ask else (0x10 if error else 0x40)) | 0x80000 | 0x100000 | 0x10000
-    return user32.MessageBoxW(None, text, "KM - التسطيب", flags) in (1, 6)
+    return user32.MessageBoxW(None, text, "KM setup", flags) in (1, 6)
 
 
 def pythonw():
@@ -111,11 +117,9 @@ def set_reg(root, path, values):
 
 
 def install():
+    """Install or update KM and start it. Returns a note for the user ("" if there is none); raises if it failed."""
     if sys.version_info < (3, 10):
-        return msg("KM محتاج Python 3.10 أو أحدث.", error=True)
-    if not QUIET and not msg("هيتسطب KM على الجهاز ده:\n\n• في فولدر البرامج بتاعك (من غير صلاحيات أدمن)\n"
-                             "• أيقونة على سطح المكتب وفي قايمة Start\n• يشتغل لوحده مع الويندوز\n\nتكمل؟", ask=True):
-        return
+        raise RuntimeError("KM needs Python 3.10 or newer.")
     if not TEST_DIR:
         stop_running_km()
     os.makedirs(INSTALL_DIR, exist_ok=True)
@@ -131,25 +135,25 @@ def install():
     shutil.rmtree(os.path.join(INSTALL_DIR, "__pycache__"), ignore_errors=True)
     app, icon, pw = os.path.join(INSTALL_DIR, "KM.pyw"), os.path.join(INSTALL_DIR, "KM.ico"), pythonw()
     for lnk in shortcut_paths():
-        make_shortcut(lnk, pw, '"%s"' % app, icon, INSTALL_DIR, "ماوس وكيبورد واحد للجهازين")
+        make_shortcut(lnk, pw, '"%s"' % app, icon, INSTALL_DIR, "One mouse and keyboard for two PCs")
     if TEST_DIR:
         print("installed to", INSTALL_DIR)
-        return
+        return ""
     set_reg(winreg.HKEY_CURRENT_USER, RUN_KEY, {"KM": '"%s" "%s" --tray' % (pw, app)})
     set_reg(winreg.HKEY_CURRENT_USER, UNINST_KEY, {
-        "DisplayName": "KM", "DisplayVersion": "4.1", "Publisher": "abanoubnasser", "DisplayIcon": icon,
+        "DisplayName": "KM", "DisplayVersion": VERSION, "Publisher": "Abanoub Nasser",
+        "URLInfoAbout": WEBSITE, "DisplayIcon": icon,
         "InstallLocation": INSTALL_DIR, "NoModify": 1, "NoRepair": 1,
         "UninstallString": '"%s" "%s" --uninstall' % (pw, os.path.join(INSTALL_DIR, "setup_km.pyw"))})
     import subprocess
     subprocess.Popen([pw, app], cwd=INSTALL_DIR, creationflags=0x08000000)
-    extra = ("\n\nملحوظة: النسخة القديمة KM.exe لسه شغالة - اقفلها عشان اختصار Ctrl+Alt+C يشتغل."
-             if old_exe_running() else "")
-    msg("KM اتسطب وبيشتغل دلوقتي.\n\n• أول مرة الويندوز هيسأل عن الـ Firewall: اختار Allow.\n"
-        "• سطّبه على الجهاز التاني بنفس الطريقة، واكتب نفس الرقم السري على الجهازين." + extra)
+    return ("The old KM.exe is still running. Close it so the Ctrl+Alt+C shortcut works."
+            if old_exe_running() else "")
 
 
 def uninstall():
-    if not QUIET and not msg("تشيل KM من الجهاز ده؟\n(الملفات اللي وصلتلك في Downloads\\KM مش هتتمسح)", ask=True):
+    if TEST_DIR:
+        shutil.rmtree(INSTALL_DIR, ignore_errors=True)
         return
     stop_running_km()
     for lnk in shortcut_paths():
@@ -169,12 +173,109 @@ def uninstall():
         pass
     shutil.rmtree(os.path.join(os.environ["APPDATA"], "KM"), ignore_errors=True)
     shutil.rmtree(INSTALL_DIR, ignore_errors=True)
-    msg("KM اتشال من الجهاز.")
+
+
+# ---------------------------------------------------------------- the setup window
+def window(state):
+    """Show setup_page.html in a KM window until the user closes it. False if this PC can't show it."""
+    import secrets
+    import tempfile
+    import threading
+    import webbrowser
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+    sys.path.insert(0, SRC)
+    import km_window
+
+    token, closed = secrets.token_urlsafe(24), threading.Event()
+    with open(os.path.join(SRC, "setup_page.html"), encoding="utf-8") as f:
+        page = f.read().replace("%%TOKEN%%", token).replace("%%STATE%%", state).encode()
+    with open(os.path.join(SRC, "KM.png"), "rb") as f:
+        icon = f.read()
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def reply(self, body, kind="application/json", code=200):
+            self.send_response(code)
+            self.send_header("Content-Type", kind)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_GET(self):
+            if self.path == "/icon.png":
+                self.reply(icon, "image/png")
+            elif self.path == "/?t=" + token:
+                self.reply(page, "text/html; charset=utf-8")
+            else:
+                self.reply(b"", code=404)
+
+        def do_POST(self):
+            if self.headers.get("X-KM-Token") != token:
+                return self.reply(b"", code=403)
+            out = {}
+            try:
+                if self.path == "/api/install":
+                    out["note"] = install()
+                elif self.path == "/api/uninstall":
+                    uninstall()
+                elif self.path == "/api/site":
+                    webbrowser.open(WEBSITE)
+            except Exception as e:
+                out["error"] = str(e) or repr(e)
+            self.reply(json.dumps(out).encode())
+            if self.path == "/api/close":
+                closed.set()
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    server.daemon_threads = True
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    km_window.WIDTH, km_window.HEIGHT = 620, 480
+    km_window.MIN_WIDTH, km_window.MIN_HEIGHT = 560, 440
+    temp = tempfile.mkdtemp(prefix="KM-setup-")
+    try:
+        win = km_window.Window("http://127.0.0.1:%d/?t=%s" % (server.server_port, token),
+                               os.path.join(temp, "webview"), os.path.join(temp, "icons"))
+        if not win.open():
+            return False
+        seen, start = False, time.time()
+        while not closed.wait(0.2):  # Alt+F4 only hides a KM window, so watch for that too
+            visible = bool(user32.IsWindowVisible(wt.HWND(win.hwnd)))
+            seen = seen or visible
+            if (seen and not visible) or (not seen and time.time() - start > 25):
+                break
+        return seen
+    finally:
+        server.shutdown()
+        shutil.rmtree(temp, ignore_errors=True)
+
+
+def main():
+    removing = "--uninstall" in sys.argv
+    if not QUIET:
+        try:
+            if window("remove" if removing else "ask"):
+                return
+        except Exception as e:
+            print("setup window:", repr(e))
+    # Quiet, or no WebView2 here: plain messages instead.
+    if removing:
+        if msg("Remove KM from this PC?\n(The files you received in Downloads\\KM stay.)", ask=True):
+            uninstall()
+            msg("KM was removed from this PC.")
+    elif msg("Install KM on this PC?\n\n• In your own programs folder, no administrator rights\n"
+             "• With an icon on the desktop and in the Start menu\n• Starts together with Windows", ask=True):
+        note = install()
+        if msg("KM is installed and running.\n\n• When Windows asks about the firewall, choose Allow.\n"
+               "• Install it on the other PC the same way, and type the same PIN on both.\n\n" + (note + "\n\n" if note else "")
+               + "KM is made by Abanoub Nasser. Visit abanoubnasser.com for more free tools?", ask=True) and not QUIET:
+            os.startfile(WEBSITE)
 
 
 if __name__ == "__main__":
     try:
-        uninstall() if "--uninstall" in sys.argv else install()
+        main()
     except Exception as e:
-        msg("التسطيب فشل:\n%s" % e, error=True)
+        msg("Setup failed:\n%s" % e, error=True)
         raise
