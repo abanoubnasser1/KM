@@ -28,8 +28,11 @@ if sys.stderr is None or sys.stdout is None:  # pythonw: keep a log instead of l
 
 import km_core as core  # noqa: E402
 import km_win as win  # noqa: E402
+import km_window  # noqa: E402
 
-VERSION = "4.0"
+VERSION = "4.1"
+with open(os.path.join(HERE, "km_page.html"), encoding="utf-8") as _f:
+    PAGE = _f.read()
 STATE_NAMES = {0: "متوقف", 1: "بيدوّر على الجهاز التاني", 2: "متصل",
                3: "الماوس على الجهاز التاني", 4: "الجهاز التاني بيتحكم هنا"}
 
@@ -74,6 +77,8 @@ class App:
         self.icon_dir = os.path.join(APPDIR, "icons")
         self.send_dir = os.path.join(tempfile.gettempdir(), "KM-send")
         self.preview_peer = None
+        self.window = None
+        self.window_lock = threading.Lock()
 
     # -------- state shared with the window
     def save(self):
@@ -273,9 +278,9 @@ class App:
             self.save()
             self.stop_node()
         elif name == "pick_files":
-            return self.send_paths(win.pick_files(win.find_ui_window()))
+            return self.send_paths(win.pick_files(self.ui_hwnd()))
         elif name == "pick_folder":
-            p = win.pick_folder(win.find_ui_window())
+            p = win.pick_folder(self.ui_hwnd())
             return self.send_paths([p] if p else [])
         elif name == "send_copied":
             return self.send_copied()
@@ -315,7 +320,19 @@ class App:
     def url(self):
         return "http://127.0.0.1:%d/?t=%s" % (self.port, self.token)
 
+    def ui_hwnd(self):
+        w = self.window
+        return w.hwnd if w and w.controller else win.find_ui_window()
+
     def show_ui(self):
+        with self.window_lock:
+            if self.window is None:
+                self.window = km_window.Window(self.url(), os.path.join(APPDIR, "webview"), self.icon_dir)
+            if self.window.open():
+                return
+        self.show_in_edge()
+
+    def show_in_edge(self):  # fallback: no WebView2 runtime on this PC
         h = win.find_ui_window()
         if h:
             win.focus_window(h)
@@ -441,6 +458,7 @@ def main():
         print("wrote", out)
         return
     core.make_dpi_aware()
+    core.shell32.SetCurrentProcessExplicitAppUserModelID(core.ctypes.c_wchar_p("abanoubnasser.KM"))
     if not PREVIEW and not win.single_instance("Local\\KM-python-single-instance"):
         if not poke_running_copy():
             win.message_box("KM شغال بالفعل - افتحه من الأيقونة اللي جنب الساعة.")
@@ -462,227 +480,13 @@ def main():
         peer.start()
         APP.preview_peer = peer
         print(APP.url(), flush=True)
+        if "--window" in sys.argv:
+            APP.show_ui()
     elif "--tray" not in sys.argv:
         APP.show_ui()
     while True:
         time.sleep(3600)
 
-
-PAGE = r"""<!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<title>KM</title>
-<link rel="icon" href="/icon.png">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<style>
-:root{--bg:#f3f4fb;--card:#fff;--ink:#1e1b4b;--muted:#6b7280;--line:#e5e7f2;--acc:#5b5bf0;--acc2:#7c3aed;
- --ok:#22c55e;--warn:#f59e0b;--cyan:#06b6d4;--vio:#a855f7;--off:#94a3b8;--r:16px}
-*{box-sizing:border-box}
-html,body{margin:0;height:100%}
-body{font-family:"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;overflow:auto}
-header{background:linear-gradient(120deg,#6d6af6,#4f46e5 55%,#7c3aed);color:#fff;padding:18px 26px;display:flex;
- align-items:center;gap:14px;box-shadow:0 6px 24px rgba(79,70,229,.25)}
-header img{width:46px;height:46px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
-header h1{margin:0;font-size:24px;letter-spacing:.5px}
-header p{margin:2px 0 0;opacity:.85;font-size:13px}
-.pill{margin-inline-start:auto;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);
- border-radius:999px;padding:7px 14px;display:flex;align-items:center;gap:8px;font-weight:600;white-space:nowrap}
-.dot{width:10px;height:10px;border-radius:50%;background:var(--off);flex:none}
-.s1 .dot,.dot.s1{background:var(--warn);animation:pulse 1.4s infinite}
-.s2 .dot,.dot.s2{background:var(--ok)}
-.s3 .dot,.dot.s3{background:var(--cyan)}
-.s4 .dot,.dot.s4{background:var(--vio)}
-@keyframes pulse{50%{opacity:.35}}
-main{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:20px 22px;max-width:1120px;margin:0 auto}
-@media(max-width:820px){main{grid-template-columns:1fr}}
-.col{display:flex;flex-direction:column;gap:18px;min-width:0}
-.card{background:var(--card);border-radius:var(--r);padding:18px 20px;box-shadow:0 1px 2px rgba(30,27,75,.05),0 8px 24px rgba(30,27,75,.06);border:1px solid var(--line)}
-.card h2{margin:0 0 12px;font-size:15px;display:flex;align-items:center;gap:8px}
-.card h2 .ic{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:#eef0ff;color:var(--acc);font-size:15px}
-.status{display:flex;gap:14px;align-items:center}
-.big{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:#f1f5f9;flex:none}
-.big .dot{width:16px;height:16px}
-.status b{font-size:16px;display:block}
-.status small{color:var(--muted);display:block;margin-top:3px;line-height:1.5}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.kv{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center;margin:2px 0 14px}
-.kv span{color:var(--muted)}
-.kv code{font-family:Consolas,monospace;background:#f5f6fb;border-radius:6px;padding:2px 7px;direction:ltr;unicode-bidi:isolate}
-label.f{display:block;font-weight:600;margin:12px 0 6px}
-.hint{color:var(--muted);font-size:12.5px;margin-top:6px;line-height:1.55}
-input[type=text],input[type=password]{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;
- background:#fafbff;outline:none;transition:.15s;direction:ltr;text-align:right}
-input:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(91,91,240,.15);background:#fff}
-.inp{position:relative}
-.inp button{position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);border:0;background:none;cursor:pointer;
- color:var(--muted);font-size:13px;padding:6px}
-.btn{border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer;background:#eef0ff;color:var(--acc);
- transition:.15s;display:inline-flex;align-items:center;gap:7px}
-.btn:hover{filter:brightness(.96);transform:translateY(-1px)}
-.btn.primary{background:linear-gradient(120deg,var(--acc),var(--acc2));color:#fff;box-shadow:0 6px 16px rgba(91,91,240,.28)}
-.btn.danger{background:#fff1f2;color:#e11d48}
-.btn:disabled{opacity:.45;cursor:default;transform:none}
-.picker{direction:ltr;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,58px);gap:8px;max-width:330px;margin:6px auto 0}
-.slot{border:2px dashed #d7dbf0;border-radius:12px;background:#fafbff;cursor:pointer;display:grid;place-items:center;color:var(--muted);
- font:inherit;font-size:12.5px;transition:.15s}
-.slot:hover{border-color:var(--acc);color:var(--acc)}
-.slot.on{border:2px solid var(--acc);background:linear-gradient(120deg,#eef0ff,#f5efff);color:var(--acc);font-weight:700}
-.me{grid-column:2;grid-row:2;border-radius:12px;background:linear-gradient(120deg,#6d6af6,#7c3aed);color:#fff;display:grid;place-items:center;font-weight:700}
-.t{grid-column:2;grid-row:1}.l{grid-column:1;grid-row:2}.r{grid-column:3;grid-row:2}.b{grid-column:2;grid-row:3}
-.drop{border:2px dashed #cfd3f2;border-radius:14px;padding:22px 14px;text-align:center;background:#fafbff;transition:.15s;color:var(--muted)}
-.drop b{display:block;color:var(--ink);font-size:15px;margin:6px 0 4px}
-.drop .em{font-size:30px}
-.drop.over{border-color:var(--acc);background:#eef0ff;color:var(--acc)}
-.drop.dis{opacity:.6}
-.bar{height:8px;background:#eef0f7;border-radius:99px;overflow:hidden;margin-top:12px}
-.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .2s}
-.xfer{min-height:20px;margin-top:8px;color:var(--muted);font-size:13px}
-.tg{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
-.tg:last-child{border-bottom:0}
-.tg small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
-.sw{position:relative;width:44px;height:24px;flex:none}
-.sw input{opacity:0;width:0;height:0}
-.sw i{position:absolute;inset:0;background:#d6d9e8;border-radius:99px;cursor:pointer;transition:.2s}
-.sw i:before{content:"";position:absolute;width:18px;height:18px;top:3px;right:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
-.sw input:checked+i{background:var(--acc)}
-.sw input:checked+i:before{transform:translateX(-20px)}
-input[type=range]{width:160px;accent-color:var(--acc)}
-.keys{display:grid;gap:9px}
-.keys div{display:flex;justify-content:space-between;gap:10px;align-items:center}
-kbd{font-family:Consolas,monospace;background:#f5f6fb;border:1px solid var(--line);border-bottom-width:2px;border-radius:7px;padding:2px 8px;direction:ltr;white-space:nowrap}
-.off{position:fixed;inset:0;background:rgba(243,244,251,.9);display:none;place-items:center;font-size:16px;font-weight:600}
-.off.show{display:grid}
-.ok{color:var(--ok)}
-</style></head>
-<body>
-<header>
- <img src="/icon.png" alt="">
- <div><h1>KM</h1><p>ماوس وكيبورد واحد للجهازين - من غير جهاز رئيسي</p></div>
- <div class="pill" id="pill"><span class="dot"></span><span id="pillTxt">...</span></div>
-</header>
-<main>
- <div class="col">
-  <section class="card">
-   <h2><span class="ic">⚡</span>الحالة</h2>
-   <div class="status" id="stBox"><div class="big"><span class="dot"></span></div>
-    <div><b id="stName">...</b><small id="stText"></small></div></div>
-   <div class="row" style="margin-top:14px">
-    <button class="btn primary" id="startBtn">تشغيل</button>
-    <button class="btn danger" id="stopBtn">إيقاف</button>
-    <span class="hint" id="pingTxt"></span>
-   </div>
-  </section>
-  <section class="card">
-   <h2><span class="ic">🖥️</span>الجهاز ده</h2>
-   <div class="kv"><span>الاسم</span><code id="hn"></code><span>الـ IP</span><code id="ips"></code></div>
-   <label class="f" for="pin">الرقم السري</label>
-   <div class="inp"><input type="password" id="pin" autocomplete="off" spellcheck="false"><button id="eye" type="button">إظهار</button></div>
-   <div class="hint">لازم يبقى <b>نفس الرقم</b> على الجهازين. الاتصال كله متشفّر بيه.</div>
-   <label class="f" for="peer">IP الجهاز التاني <span class="hint">(اختياري)</span></label>
-   <input type="text" id="peer" placeholder="سيبه فاضي - الجهازين بيلاقوا بعض لوحدهم" spellcheck="false">
-  </section>
-  <section class="card">
-   <h2><span class="ic">🧭</span>الجهاز التاني فين؟</h2>
-   <div class="picker">
-    <button class="slot t" data-s="2">فوق</button>
-    <button class="slot l" data-s="1">شمال</button>
-    <div class="me">الجهاز ده</div>
-    <button class="slot r" data-s="0">يمين</button>
-    <button class="slot b" data-s="3">تحت</button>
-   </div>
-   <div class="hint" style="text-align:center">تقدر تغيّره والبرنامج شغال - والجهاز التاني بيتظبط لوحده.</div>
-  </section>
- </div>
- <div class="col">
-  <section class="card">
-   <h2><span class="ic">📁</span>نقل الملفات</h2>
-   <div class="drop" id="drop"><div class="em">⇅</div><b>اسحب ملفات أو فولدرات هنا</b>وهتتبعت للجهاز التاني</div>
-   <div class="row" style="margin-top:12px">
-    <button class="btn" id="pickF">اختار ملفات</button>
-    <button class="btn" id="pickD">اختار فولدر</button>
-    <button class="btn" id="sendC">ابعت المنسوخ <kbd>Ctrl+Alt+C</kbd></button>
-   </div>
-   <div class="bar"><i id="barI"></i></div>
-   <div class="xfer" id="xfer"></div>
-   <div class="hint">اللي بيوصل بيتحفظ في <b>Downloads\KM</b> وبيتنسخ لوحده - دوس <kbd>Ctrl+V</kbd> في أي فولدر.
-    <a href="#" id="inbox">افتح الفولدر</a></div>
-  </section>
-  <section class="card">
-   <h2><span class="ic">⚙️</span>الإعدادات</h2>
-   <div class="tg"><div>نسخ ولصق النص بين الجهازين<small>انسخ هنا والزق هناك، والعكس</small></div>
-    <label class="sw"><input type="checkbox" id="clip"><i></i></label></div>
-   <div class="tg"><div>يشتغل مع الويندوز<small>يفتح لوحده جنب الساعة</small></div>
-    <label class="sw"><input type="checkbox" id="auto"><i></i></label></div>
-   <div class="tg"><div>سرعة الماوس على الجهاز ده<small>لما ماوس الجهاز التاني يتحرك هنا</small></div>
-    <div class="row"><input type="range" id="speed" min="0.5" max="3" step="0.1"><b id="speedV"></b></div></div>
-  </section>
-  <section class="card">
-   <h2><span class="ic">⌨️</span>اختصارات</h2>
-   <div class="keys">
-    <div><span>رجّع الماوس والكيبورد لجهازك</span><kbd>Ctrl+Alt+Q</kbd></div>
-    <div><span>ابعت الملفات اللي عملتلها Copy</span><kbd>Ctrl+Alt+C</kbd></div>
-    <div><span>لو قفلت الشباك</span><span class="hint" style="margin:0">البرنامج بيفضل شغال جنب الساعة</span></div>
-   </div>
-   <div class="hint" id="hkWarn" style="display:none;color:#e11d48">Ctrl+Alt+C مستخدم من برنامج تاني (غالبًا نسخة KM.exe القديمة) - اقفله واقفل KM وافتحه تاني.</div>
-   <div class="row" style="margin-top:14px;justify-content:space-between">
-    <span class="hint" id="ver"></span><button class="btn danger" id="quit">خروج من البرنامج</button>
-   </div>
-  </section>
- </div>
-</main>
-<div class="off" id="off">البرنامج مقفول - افتحه تاني من KM.pyw</div>
-<script>
-const T="%%TOKEN%%";let S=null,V=0;
-const $=id=>document.getElementById(id);
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function api(n,d){const r=await fetch('/api/'+n,{method:'POST',headers:{'X-KM-Token':T,'Content-Type':'application/json'},body:JSON.stringify(d||{})});return r.json()}
-function setIf(el,val){if(document.activeElement!==el&&el.value!==val)el.value=val}
-function render(s){S=s;
- document.body.className='s'+s.state;
- for(const el of [$('pill'),$('stBox')])el.className=el.className.replace(/\bs\d\b/g,'').trim()+' s'+s.state;
- $('pillTxt').textContent=s.stateName;$('stName').textContent=s.stateName;
- $('stText').textContent=(s.status&&s.status!==s.stateName)?s.status:(s.state==1?'شغّل KM على الجهاز التاني بنفس الرقم السري':'');
- $('pingTxt').textContent=s.ping!=null?('سرعة الاستجابة: '+s.ping+' ms'):'';
- $('startBtn').disabled=s.running;$('stopBtn').disabled=!s.running;
- $('hn').textContent=s.name;$('ips').textContent=(s.ips||[]).join('  ');
- setIf($('pin'),s.pin);setIf($('peer'),s.peerAddr);
- document.querySelectorAll('.slot').forEach(b=>b.classList.toggle('on',+b.dataset.s===s.side));
- $('clip').checked=s.clip;$('auto').checked=s.autostart;
- if(document.activeElement!==$('speed'))$('speed').value=s.speed;$('speedV').textContent=(+s.speed).toFixed(1)+'×';
- const t=s.transfer||{};if(!busy){$('xfer').textContent=t.text||'';$('barI').style.width=(t.pct>=0?t.pct:(t.text?100:0))+'%'}
- const con=!!s.peer;for(const id of ['pickF','pickD','sendC'])$(id).disabled=!con;$('drop').classList.toggle('dis',!con);
- $('ver').textContent='KM '+s.version+(s.preview?'  (معاينة)':'');
- $('hkWarn').style.display=s.hotkey?'none':'block';
-}
-async function loop(){for(;;){try{const r=await fetch('/api/state?v='+V,{headers:{'X-KM-Token':T}});if(!r.ok)throw 0;const s=await r.json();V=s.v;$('off').classList.remove('show');render(s)}catch(e){$('off').classList.add('show');await sleep(1500)}}}
-$('startBtn').onclick=()=>api('start');$('stopBtn').onclick=()=>api('stop');
-$('eye').onclick=()=>{const p=$('pin');const h=p.type==='password';p.type=h?'text':'password';$('eye').textContent=h?'إخفاء':'إظهار'};
-for(const id of ['pin','peer']){const el=$(id);const go=()=>api('set',{[id]:el.value});el.addEventListener('change',go);el.addEventListener('keydown',e=>{if(e.key==='Enter')el.blur()})}
-document.querySelectorAll('.slot').forEach(b=>b.onclick=()=>api('set',{side:+b.dataset.s}));
-$('clip').onchange=e=>api('set',{clip:e.target.checked});$('auto').onchange=e=>api('set',{autostart:e.target.checked});
-$('speed').oninput=e=>$('speedV').textContent=(+e.target.value).toFixed(1)+'×';$('speed').onchange=e=>api('set',{speed:+e.target.value});
-$('pickF').onclick=()=>api('pick_files');$('pickD').onclick=()=>api('pick_folder');$('sendC').onclick=()=>api('send_copied');
-$('inbox').onclick=e=>{e.preventDefault();api('open_inbox')};
-$('quit').onclick=()=>{if(confirm('تقفل KM خالص؟ الماوس والكيبورد هيبطلوا يتشاركوا.'))api('quit')};
-let busy=false;const dz=$('drop');
-dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over')});
-dz.addEventListener('dragleave',()=>dz.classList.remove('over'));
-document.addEventListener('dragover',e=>e.preventDefault());document.addEventListener('drop',e=>e.preventDefault());
-dz.addEventListener('drop',async e=>{e.preventDefault();dz.classList.remove('over');
- if(!S||!S.peer){$('xfer').textContent='لازم الجهازين يكونوا متصلين الأول';return}
- const entries=[...e.dataTransfer.items].map(i=>i.webkitGetAsEntry&&i.webkitGetAsEntry()).filter(Boolean);
- const files=[];
- async function walk(en,path){if(en.isFile){files.push([path+en.name,await new Promise((a,b)=>en.file(a,b))])}
-  else if(en.isDirectory){const rd=en.createReader();let part;do{part=await new Promise((a,b)=>rd.readEntries(a,b));for(const c of part)await walk(c,path+en.name+'/')}while(part.length)}}
- busy=true;try{for(const en of entries)await walk(en,'');
-  if(!files.length){$('xfer').textContent='مفيش ملفات';return}
-  const b=Date.now().toString(36)+Math.random().toString(36).slice(2,8);let i=0;
-  for(const [n,f] of files){i++;$('xfer').textContent='بيجهز الملفات '+i+' / '+files.length+' ...';$('barI').style.width=(i*100/files.length)+'%';
-   const r=await fetch('/api/upload?b='+b+'&n='+encodeURIComponent(n),{method:'POST',headers:{'X-KM-Token':T},body:f});if(!r.ok)throw new Error('upload')}
-  busy=false;await api('send_batch',{b});
- }catch(err){$('xfer').textContent='حصلت مشكلة في تجهيز الملفات'}finally{busy=false}});
-loop();
-</script></body></html>
-"""
 
 if __name__ == "__main__":
     main()

@@ -15,7 +15,7 @@ import uuid
 import winreg
 
 SRC = os.path.dirname(os.path.abspath(__file__))
-FILES = ["KM.pyw", "km_core.py", "km_win.py", "KM.ico", "setup_km.pyw"]
+FILES = ["KM.pyw", "km_core.py", "km_win.py", "km_window.py", "km_page.html", "KM.ico", "setup_km.pyw"]
 RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
 UNINST_KEY = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\KM"
 TEST_DIR = sys.argv[sys.argv.index("--test-dir") + 1] if "--test-dir" in sys.argv else None
@@ -137,7 +137,7 @@ def install():
         return
     set_reg(winreg.HKEY_CURRENT_USER, RUN_KEY, {"KM": '"%s" "%s" --tray' % (pw, app)})
     set_reg(winreg.HKEY_CURRENT_USER, UNINST_KEY, {
-        "DisplayName": "KM", "DisplayVersion": "4.0", "Publisher": "abanoubnasser", "DisplayIcon": icon,
+        "DisplayName": "KM", "DisplayVersion": "4.1", "Publisher": "abanoubnasser", "DisplayIcon": icon,
         "InstallLocation": INSTALL_DIR, "NoModify": 1, "NoRepair": 1,
         "UninstallString": '"%s" "%s" --uninstall' % (pw, os.path.join(INSTALL_DIR, "setup_km.pyw"))})
     import subprocess

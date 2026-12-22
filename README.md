@@ -28,11 +28,12 @@ One mouse and keyboard for two Windows PCs on the same network.
 
 للإزالة: Settings ← Apps ← KM ← Uninstall.
 
-البرنامج من غير أي مكتبات خارجية — Python بس. الشباك بيفتح في Microsoft Edge كشباك برنامج.
+البرنامج من غير أي مكتبات خارجية — Python بس. شباك البرنامج بيستخدم WebView2 اللي جاي مع ويندوز 11، ولو مش موجود بيفتح في Microsoft Edge.
 
 ## For developers
 - `km_core.py` — networking (TCP 24860, UDP discovery 24861), encryption (PBKDF2 key from the PIN, HMAC handshake, SHAKE-256 stream + BLAKE2b tags), input capture/injection, file transfer.
 - `km_win.py` — icon drawing, clipboard, tray icon, hotkey, file pickers.
-- `KM.pyw` — the app and its window (local web page on 127.0.0.1 with a random token).
+- `km_window.py` — frameless native window hosting WebView2 through ctypes; `km_page.html` — the interface.
+- `KM.pyw` — the app; serves the interface on 127.0.0.1 with a random token.
 - `python test_core.py` — self-test (no real input is touched).
-- `pythonw KM.pyw --preview` — demo window with a pretend second PC.
+- `python KM.pyw --preview --window` — demo window with a pretend second PC.

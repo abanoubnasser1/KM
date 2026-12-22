@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>KM</title>
+<link rel="icon" href="/icon.png">
+<style>
+:root{--bg:#f3f4fb;--ink:#1e1b4b;--muted:#6b7280;--line:#e5e7f2;--acc:#5b5bf0;--ok:#22c55e;--warn:#f59e0b;--cyan:#06b6d4;--vio:#a855f7;--off:#94a3b8;--bad:#e11d48}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg)}
+body{font:14px/1.45 "Segoe UI",Tahoma,sans-serif;color:var(--ink);user-select:none;cursor:default}
+#app{display:flex;flex-direction:column;overflow:hidden}
+header{direction:ltr;height:52px;flex:none;display:flex;align-items:stretch;color:#fff;background:linear-gradient(100deg,#6d6af6,#4f46e5 60%,#6d3be8);-webkit-app-region:drag}
+.brand{display:flex;align-items:center;gap:10px;padding-left:16px;font-size:18px;font-weight:700}
+.brand img{width:28px;height:28px;border-radius:7px;pointer-events:none}
+.pill{direction:rtl;align-self:center;margin-left:14px;background:rgba(255,255,255,.17);border-radius:99px;padding:4px 12px;display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600}
+.win{margin-left:auto;display:none;-webkit-app-region:no-drag}
+.native .win{display:flex}
+.win button{width:46px;border:0;background:none;color:#fff;display:grid;place-items:center;padding:0}
+.win button:hover{background:rgba(255,255,255,.18)}
+.win #wc:hover{background:#e81123}
+.win svg{width:10px;height:10px;fill:none;stroke:currentColor}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--off);flex:none}
+.s1 .dot{background:var(--warn);animation:p 1.4s infinite}.s2 .dot{background:var(--ok)}.s3 .dot{background:var(--cyan)}.s4 .dot{background:var(--vio)}
+@keyframes p{50%{opacity:.35}}
+main{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:14px 16px}
+.col{display:flex;flex-direction:column;gap:14px;min-width:0;min-height:0}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px 16px}
+.grow{flex:1;min-height:0;display:flex;flex-direction:column}
+h2{margin:0 0 9px;font-size:14.5px}
+.row{display:flex;gap:10px;align-items:center}
+.sp{justify-content:space-between}
+small,.hint{color:var(--muted);font-size:12.5px}
+#stName{font-size:16px;display:block}
+#stText{display:block;min-height:18px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label.f{display:block;font-weight:600;font-size:13px;margin-bottom:4px}
+code,kbd{font-family:Consolas,monospace;direction:ltr;unicode-bidi:isolate}
+kbd{background:#f5f6fb;border:1px solid var(--line);border-radius:6px;padding:1px 7px;font-size:12px;white-space:nowrap}
+input[type=text],input[type=password]{width:100%;height:36px;padding:0 11px;border:1px solid #dcdff0;border-radius:9px;font:inherit;background:#fafbff;color:inherit;outline:none;text-align:right;user-select:text}
+input:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(91,91,240,.15)}
+.inp{position:relative}
+#eye{position:absolute;left:5px;top:4px;height:28px;border:0;background:none;color:var(--acc);font:inherit;font-size:12.5px;cursor:pointer}
+.btn{height:36px;border:0;border-radius:9px;padding:0 14px;font:inherit;font-weight:600;cursor:pointer;background:#eef0ff;color:#4a48dc;white-space:nowrap}
+.btn:hover{background:#e2e5ff}
+.btn.primary{background:var(--acc);color:#fff}.btn.danger{background:#fff1f2;color:var(--bad)}
+.btn:disabled{opacity:.45;cursor:default}
+button:focus-visible,.sw input:focus-visible+i{outline:2px solid var(--acc);outline-offset:2px}
+.win button:focus-visible{outline-color:#fff;outline-offset:-4px}
+.picker{direction:ltr;flex:1;min-height:0;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);gap:7px;width:100%;max-width:350px;margin:0 auto 6px}
+.slot{border:2px dashed #d3d7ef;border-radius:10px;background:#fafbff;cursor:pointer;color:var(--muted);font:inherit;font-size:13px;min-height:0;padding:0}
+.slot:hover{border-color:var(--acc);color:var(--acc)}
+.slot.on{border:2px solid var(--acc);background:#eef0ff;color:#4a48dc;font-weight:700}
+.me{grid-area:2/2;border-radius:10px;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:700}
+.t{grid-area:1/2}.l{grid-area:2/1}.r{grid-area:2/3}.b{grid-area:3/2}
+.drop{flex:1;min-height:0;border:2px dashed #cfd3f2;border-radius:12px;background:#fafbff;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted);font-size:13px}
+.drop b{color:var(--ink);font-size:15px}
+.drop.over{border-color:var(--acc);background:#eef0ff}.drop.dis{opacity:.6}
+.acts{display:flex;gap:8px;margin-top:10px}.acts .btn{flex:auto;padding:0 8px}
+.bar{height:6px;background:#eef0f7;border-radius:99px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+.xfer{height:20px;margin-top:5px;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+a{color:#4a48dc}
+.tg{display:flex;align-items:center;justify-content:space-between;gap:12px;height:38px}
+.tg+.tg{border-top:1px solid var(--line)}
+.sw{position:relative;width:42px;height:23px;flex:none}
+.sw input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:1}
+.sw i{position:absolute;inset:0;background:#d0d4e6;border-radius:99px;transition:.15s}
+.sw i:before{content:"";position:absolute;width:17px;height:17px;top:3px;right:3px;background:#fff;border-radius:50%;transition:.15s}
+.sw input:checked+i{background:var(--acc)}.sw input:checked+i:before{transform:translateX(-19px)}
+input[type=range]{width:140px;accent-color:var(--acc)}
+#speedV{width:34px;direction:ltr}
+#hkWarn{color:var(--bad);font-size:12px;display:none}
+.off{position:fixed;inset:0;background:rgba(243,244,251,.94);display:none;place-items:center;font-size:16px;font-weight:600}
+.off.show{display:grid}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head>
+<body><div id="app">
+<header id="hd">
+ <div class="brand"><img src="/icon.png" alt="">KM</div>
+ <div class="pill"><span class="dot"></span><span id="pillTxt">...</span></div>
+ <div class="win">
+  <button id="wm" aria-label="تصغير"><svg viewBox="0 0 10 10"><path d="M0 5.5h10"/></svg></button>
+  <button id="wx" aria-label="تكبير"><svg viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9"/></svg></button>
+  <button id="wc" aria-label="قفل"><svg viewBox="0 0 10 10"><path d="M0 0l10 10M10 0L0 10"/></svg></button>
+ </div>
+</header>
+<main>
+ <div class="col">
+  <section class="card row sp">
+   <div style="min-width:0"><b id="stName">...</b><small id="stText"></small></div>
+   <button class="btn" id="runBtn">...</button>
+  </section>
+  <section class="card">
+   <div class="row sp" style="margin-bottom:9px"><h2 style="margin:0">الجهاز ده</h2><small><code id="hn"></code> · <code id="ips"></code></small></div>
+   <div class="two">
+    <div><label class="f" for="pin">الرقم السري</label><div class="inp"><input type="password" id="pin" autocomplete="off" spellcheck="false"><button id="eye" type="button">إظهار</button></div></div>
+    <div><label class="f" for="peer">IP الجهاز التاني (اختياري)</label><input type="text" id="peer" placeholder="بيتلاقى لوحده" spellcheck="false"></div>
+   </div>
+   <div class="hint" style="margin-top:6px">لازم تكتب نفس الرقم السري على الجهازين.</div>
+  </section>
+  <section class="card grow">
+   <h2>الجهاز التاني فين؟</h2>
+   <div class="picker">
+    <button class="slot t" data-s="2">فوق</button><button class="slot l" data-s="1">شمال</button>
+    <div class="me">الجهاز ده</div>
+    <button class="slot r" data-s="0">يمين</button><button class="slot b" data-s="3">تحت</button>
+   </div>
+   <div class="hint" style="text-align:center">غيّره في أي وقت، والجهاز التاني بيتظبط لوحده.</div>
+  </section>
+ </div>
+ <div class="col">
+  <section class="card grow">
+   <div class="row sp" style="margin-bottom:9px"><h2 style="margin:0">نقل الملفات</h2><a href="#" id="inbox" class="hint" style="color:#4a48dc">افتح فولدر المستلم</a></div>
+   <div class="drop" id="drop"><b>اسحب ملفات أو فولدرات هنا</b><span id="dropT"></span></div>
+   <div class="acts"><button class="btn" id="pickF">اختار ملفات</button><button class="btn" id="pickD">اختار فولدر</button><button class="btn" id="sendC">ابعت المنسوخ</button></div>
+   <div class="bar"><i id="barI"></i></div>
+   <div class="xfer" id="xfer"></div>
+  </section>
+  <section class="card" style="padding-block:7px">
+   <div class="tg"><span>نسخ ولصق النص بين الجهازين</span><label class="sw"><input type="checkbox" id="clip" aria-label="نسخ ولصق النص بين الجهازين"><i></i></label></div>
+   <div class="tg"><span>يشتغل مع الويندوز</span><label class="sw"><input type="checkbox" id="auto" aria-label="يشتغل مع الويندوز"><i></i></label></div>
+   <div class="tg"><span>سرعة ماوس الجهاز التاني هنا</span><div class="row"><input type="range" id="speed" min="0.5" max="3" step="0.1" aria-label="سرعة الماوس"><b id="speedV"></b></div></div>
+  </section>
+  <section class="card" style="padding-block:9px">
+   <div class="row sp"><span>رجّع الماوس لجهازك</span><kbd>Ctrl+Alt+Q</kbd></div>
+   <div class="row sp" style="margin-top:5px"><span>ابعت الملفات المنسوخة</span><kbd>Ctrl+Alt+C</kbd></div>
+   <div id="hkWarn">Ctrl+Alt+C محجوز لبرنامج تاني، غالبًا KM.exe القديم.</div>
+   <div class="row sp" style="margin-top:8px"><small>لو قفلت الشباك، KM بيفضل شغال جنب الساعة.</small><button class="btn danger" id="quit" style="height:30px">خروج نهائي</button></div>
+  </section>
+ </div>
+</main></div>
+<div class="off" id="off">البرنامج مقفول. افتح KM تاني من سطح المكتب.</div>
+<script>
+const T="%%TOKEN%%";let S=null,V=0,busy=false;
+const $=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const wv=window.chrome&&window.chrome.webview,win=m=>wv&&wv.postMessage(m);
+if(wv)document.body.classList.add('native');
+// The layout is designed for 1040x660 and scales as one piece, so it never needs to scroll.
+function fit(){const z=Math.min(innerWidth/1024,innerHeight/650,1.6),a=$('app');a.style.zoom=z;a.style.width=innerWidth/z+'px';a.style.height=innerHeight/z+'px'}
+addEventListener('resize',fit);fit();
+$('wm').onclick=()=>win('min');$('wx').onclick=()=>win('max');$('wc').onclick=()=>win('close');
+$('hd').addEventListener('mousedown',e=>{if(e.button||e.target.closest('button'))return;win(e.detail===2?'max':'drag')});
+async function api(n,d){const r=await fetch('/api/'+n,{method:'POST',headers:{'X-KM-Token':T,'Content-Type':'application/json'},body:JSON.stringify(d||{})});return r.json()}
+function setIf(el,v){if(document.activeElement!==el&&el.value!==v)el.value=v}
+function render(s){S=s;
+ $('app').className='s'+s.state;
+ $('pillTxt').textContent=$('stName').textContent=s.stateName;
+ const extra=s.status&&s.status.replace(/\.+$/,'')!==s.stateName?s.status:(s.state==1?'شغّل KM على الجهاز التاني بنفس الرقم السري':'');
+ $('stText').textContent=extra+(s.ping!=null?' · \u2066'+s.ping+' ms\u2069':'');
+ const b=$('runBtn');b.textContent=s.running?'إيقاف':'تشغيل';b.className='btn '+(s.running?'danger':'primary');
+ $('hn').textContent=s.name;$('ips').textContent=(s.ips||[]).join('  ');
+ setIf($('pin'),s.pin);setIf($('peer'),s.peerAddr);
+ document.querySelectorAll('.slot').forEach(b=>{const on=+b.dataset.s===s.side;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+ $('clip').checked=s.clip;$('auto').checked=s.autostart;
+ if(document.activeElement!==$('speed')){$('speed').value=s.speed;$('speedV').textContent=(+s.speed).toFixed(1)+'×'}
+ const t=s.transfer||{};if(!busy){$('xfer').textContent=$('xfer').title=t.text||'';$('barI').style.width=(t.pct>=0?t.pct:0)+'%'}
+ const con=!!s.peer;for(const id of ['pickF','pickD','sendC'])$(id).disabled=!con;
+ $('drop').classList.toggle('dis',!con);$('dropT').textContent=con?'وهتوصل للجهاز التاني، جاهزة للصق بـ Ctrl+V':'لما الجهازين يتصلوا ببعض';
+ $('hkWarn').style.display=s.hotkey?'none':'block';
+}
+async function loop(){for(;;){try{const r=await fetch('/api/state?v='+V,{headers:{'X-KM-Token':T}});if(!r.ok)throw 0;const s=await r.json();const first=!V;V=s.v;$('off').classList.remove('show');render(s);if(first)win('ready')}catch(e){$('off').classList.add('show');await sleep(1500)}}}
+$('runBtn').onclick=()=>api(S&&S.running?'stop':'start');
+$('eye').onclick=()=>{const p=$('pin'),h=p.type==='password';p.type=h?'text':'password';$('eye').textContent=h?'إخفاء':'إظهار'};
+for(const id of ['pin','peer']){const el=$(id);el.addEventListener('change',()=>api('set',{[id]:el.value}));el.addEventListener('keydown',e=>{if(e.key==='Enter')el.blur()})}
+document.querySelectorAll('.slot').forEach(b=>b.onclick=()=>api('set',{side:+b.dataset.s}));
+$('clip').onchange=e=>api('set',{clip:e.target.checked});$('auto').onchange=e=>api('set',{autostart:e.target.checked});
+$('speed').oninput=e=>$('speedV').textContent=(+e.target.value).toFixed(1)+'×';$('speed').onchange=e=>{api('set',{speed:+e.target.value});e.target.blur()};
+$('pickF').onclick=()=>api('pick_files');$('pickD').onclick=()=>api('pick_folder');$('sendC').onclick=()=>api('send_copied');
+$('inbox').onclick=e=>{e.preventDefault();api('open_inbox')};
+let sure=0;$('quit').onclick=()=>{const q=$('quit');if(sure){api('quit');return}sure=setTimeout(()=>{sure=0;q.textContent='خروج نهائي'},3000);q.textContent='متأكد؟ دوس تاني'};
+const dz=$('drop');
+document.addEventListener('dragover',e=>e.preventDefault());document.addEventListener('drop',e=>e.preventDefault());
+dz.addEventListener('dragover',()=>dz.classList.add('over'));dz.addEventListener('dragleave',()=>dz.classList.remove('over'));
+dz.addEventListener('drop',async e=>{e.preventDefault();dz.classList.remove('over');
+ if(!S||!S.peer){$('xfer').textContent='لازم الجهازين يكونوا متصلين الأول';return}
+ const entries=[...e.dataTransfer.items].map(i=>i.webkitGetAsEntry&&i.webkitGetAsEntry()).filter(Boolean),files=[];
+ async function walk(en,path){if(en.isFile)files.push([path+en.name,await new Promise((a,b)=>en.file(a,b))]);
+  else if(en.isDirectory){const rd=en.createReader();let part;do{part=await new Promise((a,b)=>rd.readEntries(a,b));for(const c of part)await walk(c,path+en.name+'/')}while(part.length)}}
+ busy=true;try{for(const en of entries)await walk(en,'');
+  if(!files.length){$('xfer').textContent='مفيش ملفات';return}
+  const b=Date.now().toString(36)+Math.random().toString(36).slice(2,8);let i=0;
+  for(const [n,f] of files){i++;$('xfer').textContent='بيجهز الملفات '+i+' / '+files.length+' ...';$('barI').style.width=(i*100/files.length)+'%';
+   const r=await fetch('/api/upload?b='+b+'&n='+encodeURIComponent(n),{method:'POST',headers:{'X-KM-Token':T},body:f});if(!r.ok)throw new Error('upload')}
+  busy=false;await api('send_batch',{b});
+ }catch(err){$('xfer').textContent='حصلت مشكلة في تجهيز الملفات'}finally{busy=false}});
+loop();
+</script></body></html>
