@@ -1,36 +1,59 @@
+<div dir="rtl">
+
 <p align="center"><img src="KM.png" width="96" alt="KM"></p>
 
 # KM
 
-ماوس وكيبورد واحد لجهازين على نفس الشبكة — كأن الشاشتين جنب بعض.
-One mouse and keyboard for two Windows PCs on the same network.
+ماوس وكيبورد واحد لجهازين ويندوز على نفس الشبكة، كأن الشاشتين جنب بعض.
+
+**[تحميل آخر إصدار](https://github.com/abanoubnasser1/KM/releases/latest)**
 
 ## المميزات
+
 - **مفيش جهاز رئيسي:** نفس البرنامج على الجهازين، وأي ماوس يروح لأي شاشة، وأي كيبورد يكتب في الجهاز اللي الماوس عليه.
 - الجهازين بيلاقوا بعض لوحدهم على الشبكة (أو اكتب الـ IP بإيدك).
 - تغيير مكان الجهاز التاني (يمين / شمال / فوق / تحت) والبرنامج شغال، والجهاز التاني بيتظبط لوحده.
 - نسخ ولصق النص بين الجهازين.
-- نقل ملفات وفولدرات في الاتجاهين: سحب وإفلات، أو اختيار، أو `Ctrl+Alt+C` للملفات المنسوخة. اللي بيوصل بيتحفظ في `Downloads\KM` وبيتنسخ لوحده (`Ctrl+V`).
+- نقل ملفات وفولدرات في الاتجاهين: سحب وإفلات، أو اختيار، أو <kbd>Ctrl+Alt+C</kbd> للملفات المنسوخة. اللي بيوصل بيتحفظ في `Downloads\KM` وبيتنسخ لوحده (<kbd>Ctrl+V</kbd>).
 - الاتصال متشفّر بالرقم السري.
-- `Ctrl+Alt+Q` يرجّع الماوس والكيبورد لجهازك في أي وقت.
+- <kbd>Ctrl+Alt+Q</kbd> يرجّع الماوس والكيبورد لجهازك في أي وقت.
 - أيقونة جنب الساعة بتتغير لونها حسب الحالة، ويقدر يشتغل مع الويندوز.
 
 ## التسطيب (على الجهازين)
-1. نزّل آخر نسخة من [Releases](https://github.com/abanoubnasser1/KM/releases/latest) وفك ضغطها كلها.
-2. دبل كليك على **`Install KM.cmd`**.
-   - لو الويندوز (Smart App Control) منعه: سطّب Python 3.10 أو أحدث (`winget install -e --id Python.Python.3.12`)، وبعدين دبل كليك على `setup_km.pyw`.
+
+1. نزّل ملف `KM-Setup` من [صفحة الإصدارات](https://github.com/abanoubnasser1/KM/releases/latest) وفك ضغطه في أي فولدر.
+2. دبل كليك على **`Install KM.cmd`**. بيسطّب KM، ويعمل أيقونة على سطح المكتب وفي Start، ويخليه يشتغل مع الويندوز، ويفتحه.
    - لو Python مش موجود، بينزّله من python.org ويسطّبه لوحده (من غير صلاحيات أدمن).
-   - بعدها بيسطّب KM، ويعمل أيقونة على سطح المكتب وفي Start، ويخليه يشتغل مع الويندوز، ويفتحه.
+   - لو Python متسطّب أصلًا، تقدر بدل كده تعمل دبل كليك على `setup_km.pyw`.
 3. اكتب **نفس الرقم السري** على الجهازين، واختار مكان الجهاز التاني.
 4. أول مرة الويندوز هيسأل عن الـ Firewall: اختار **Allow** للشبكات الخاصة (Private).
 
-للإزالة: Settings ← Apps ← KM ← Uninstall.
+لو الويندوز منع `Install KM.cmd`، سطّب Python 3.10 أو أحدث من python.org، وبعدين دبل كليك على `setup_km.pyw`.
 
-البرنامج من غير أي مكتبات خارجية — Python بس. شباك البرنامج بيستخدم WebView2 اللي جاي مع ويندوز 11، ولو مش موجود بيفتح في Microsoft Edge.
+**للإزالة:** من إعدادات الويندوز، افتح Apps، واختار KM، ودوس Uninstall.
 
-## For developers
-- `km_core.py` — networking (TCP 24860, UDP discovery 24861), encryption (PBKDF2 key from the PIN, HMAC handshake, SHAKE-256 stream + BLAKE2b tags), input capture/injection, file transfer.
-- `km_win.py` — icon drawing, clipboard, tray icon, hotkey, file pickers.
-- `km_window.py` — frameless native window hosting WebView2 through ctypes; `km_page.html` — the interface.
-- `KM.pyw` — the app; serves the interface on 127.0.0.1 with a random token.
-- `python KM.pyw --preview --window` — demo window with a pretend second PC.
+البرنامج من غير أي مكتبات خارجية، Python بس. شباك البرنامج بيستخدم WebView2 اللي جاي مع ويندوز 11، ولو مش موجود بيفتح في Microsoft Edge.
+
+## للمطورين
+
+| الملف | بيعمل إيه |
+|---|---|
+| `KM.pyw` | البرنامج نفسه. بيشغّل الواجهة على `127.0.0.1` برمز عشوائي. |
+| `km_core.py` | الشبكة (TCP على بورت 24860، واكتشاف الأجهزة بـ UDP على 24861)، والتشفير، والتقاط حركة الماوس والكيبورد وإرسالها، ونقل الملفات. |
+| `km_win.py` | رسم الأيقونة، والحافظة، وأيقونة جنب الساعة، والاختصار، واختيار الملفات. |
+| `km_window.py` | شباك من غير إطار بيعرض WebView2 عن طريق ctypes. |
+| `km_page.html` | الواجهة. |
+
+**التشفير:** مفتاح PBKDF2 من الرقم السري، ومصافحة HMAC، وتشفير البيانات بـ SHAKE-256، والتأكد من سلامتها بـ BLAKE2b.
+
+**للتجربة على جهاز واحد:** الأمر ده بيفتح شباك تجريبي بجهاز تاني وهمي:
+
+<div dir="ltr">
+
+```powershell
+python KM.pyw --preview --window
+```
+
+</div>
+
+</div>
