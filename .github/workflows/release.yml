@@ -3,10 +3,36 @@ name: release
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
+  try:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install it, check it runs, remove it
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $dir = "$env:LOCALAPPDATA\Programs\KM"
+          $entry = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\KM"
+          $state = "$env:APPDATA\KM\window.json"
+          python -X utf8 setup_km.pyw --quiet
+          if ($LASTEXITCODE) { throw "setup failed" }
+          Start-Sleep 10
+          if (-not (Test-Path "$dir\setup_page.html")) { throw "files missing" }
+          $v = (Get-ItemProperty $entry).DisplayVersion
+          if ("$env:GITHUB_REF_NAME" -like "v*" -and "v$v" -ne $env:GITHUB_REF_NAME) { throw "tag does not match version $v" }
+          if (-not (Test-Path $state)) { throw "KM did not start" }
+          Write-Host "KM $v installed and running"
+          python -X utf8 "$dir\setup_km.pyw" --quiet --uninstall
+          if ($LASTEXITCODE) { throw "uninstall failed" }
+          if ((Test-Path $dir) -or (Test-Path $entry)) { throw "uninstall left something behind" }
   release:
+    needs: try
+    if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
