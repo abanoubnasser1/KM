@@ -28,7 +28,7 @@
 3. اكتب **نفس الرقم السري** على الجهازين، واختار مكان الجهاز التاني.
 4. أول مرة الويندوز هيسأل عن الـ Firewall: اختار **Allow** للشبكات الخاصة (Private).
 
-لو الويندوز منع `Install KM.cmd`، سطّب Python 3.10 أو أحدث من python.org، وبعدين دبل كليك على `setup_km.pyw`.
+لو الويندوز (Smart App Control) منع `Install KM.cmd`، سطّب Python 3.10 أو أحدث (`winget install -e --id Python.Python.3.12`)، وبعدين دبل كليك على `setup_km.pyw`.
 
 **للإزالة:** من إعدادات الويندوز، افتح Apps، واختار KM، ودوس Uninstall.
 
