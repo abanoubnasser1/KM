@@ -1,5 +1,6 @@
 ﻿# KM installer: installs Python (if needed) and KM for this Windows user. No admin needed.
-# Right-click this file > "Run with PowerShell".
+# Started by "Install KM.cmd" (double-click that one). -Check only reports what would happen.
+param([switch]$Check)
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -28,6 +29,7 @@ Write-Host '  KM setup' -ForegroundColor Cyan
 Write-Host ''
 try {
 $python = Find-Python
+if ($Check) { Write-Host "  Check OK. Python found: [$python]"; exit 0 }
 if (-not $python) {
     $arch = if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { 'arm64' } else { 'amd64' }
     $ver = '3.12.8'

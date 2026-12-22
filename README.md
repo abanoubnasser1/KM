@@ -17,7 +17,9 @@ One mouse and keyboard for two Windows PCs on the same network.
 
 ## التسطيب (على الجهازين)
 1. فك ضغط الملفات في أي فولدر.
-2. كليك يمين على **`Install KM.ps1`** ← **Run with PowerShell**.
+2. دبل كليك على **`Install KM.cmd`**.
+   - لو الويندوز (Smart App Control) منعه: افتح الفولدر، واكتب السطر ده في شريط العنوان فوق ودوس Enter:
+     `powershell -ExecutionPolicy Bypass -File install_km.ps1`
    - لو Python مش موجود، بينزّله من python.org ويسطّبه لوحده (من غير صلاحيات أدمن).
    - بعدها بيسطّب KM، ويعمل أيقونة على سطح المكتب وفي Start، ويخليه يشتغل مع الويندوز، ويفتحه.
    - لو Python متسطّب أصلاً، تقدر بدل كده تعمل دبل كليك على `setup_km.pyw`.
