@@ -1,10 +1,10 @@
-ماوس وكيبورد واحد لجهازين ويندوز على نفس الشبكة، من غير جهاز رئيسي.
+One mouse and keyboard for two Windows PCs on the same network, with no main PC.
 
-**التسطيب (على الجهازين):**
-1. نزّل ملف `KM-Setup` اللي تحت وفك ضغطه كله.
-2. دبل كليك على `Install KM.cmd`. لو Python مش موجود بينزّله ويسطّبه لوحده.
-3. اكتب نفس الرقم السري على الجهازين، ووافق على الـ Firewall.
+**Installation (on both PCs):**
+1. Download the `KM-Setup` file below and extract all of it.
+2. Double-click `Install KM.cmd`. If Python is missing, it is downloaded and installed for you.
+3. Enter the same PIN on both PCs, and allow KM through the firewall.
 
-**لو الويندوز منع `Install KM.cmd`:** سطّب Python 3.10 أو أحدث، وبعدين دبل كليك على `setup_km.pyw`.
+**If Windows blocks `Install KM.cmd`:** install Python 3.10 or newer, then double-click `setup_km.pyw`.
 
-**في الإصدار ده:** شباك بأزرار مدمجة ومن غير سكرول، نسخ ولصق النص، نقل ملفات وفولدرات في الاتجاهين، وتغيير مكان الشاشة والبرنامج شغال.
+**In this release:** a window with built-in buttons and no scrolling, copy and paste of text, file and folder transfer both ways, and changing the screen's position while the program is running.
