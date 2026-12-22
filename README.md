@@ -1,59 +1,51 @@
-<div dir="rtl">
-
 <p align="center"><img src="KM.png" width="96" alt="KM"></p>
 
 # KM
 
-ماوس وكيبورد واحد لجهازين ويندوز على نفس الشبكة، كأن الشاشتين جنب بعض.
+One mouse and keyboard for two Windows PCs on the same network, as if their screens were side by side.
 
-**[تحميل آخر إصدار](https://github.com/abanoubnasser1/KM/releases/latest)**
+**[Download the latest release](https://github.com/abanoubnasser1/KM/releases/latest)**
 
-## المميزات
+## Features
 
-- **مفيش جهاز رئيسي:** نفس البرنامج على الجهازين، وأي ماوس يروح لأي شاشة، وأي كيبورد يكتب في الجهاز اللي الماوس عليه.
-- الجهازين بيلاقوا بعض لوحدهم على الشبكة (أو اكتب الـ IP بإيدك).
-- تغيير مكان الجهاز التاني (يمين / شمال / فوق / تحت) والبرنامج شغال، والجهاز التاني بيتظبط لوحده.
-- نسخ ولصق النص بين الجهازين.
-- نقل ملفات وفولدرات في الاتجاهين: سحب وإفلات، أو اختيار، أو <kbd>Ctrl+Alt+C</kbd> للملفات المنسوخة. اللي بيوصل بيتحفظ في `Downloads\KM` وبيتنسخ لوحده (<kbd>Ctrl+V</kbd>).
-- الاتصال متشفّر بالرقم السري.
-- <kbd>Ctrl+Alt+Q</kbd> يرجّع الماوس والكيبورد لجهازك في أي وقت.
-- أيقونة جنب الساعة بتتغير لونها حسب الحالة، ويقدر يشتغل مع الويندوز.
+- **No main PC:** the same program runs on both. Any mouse can move to either screen, and any keyboard types on the PC the mouse is on.
+- The two PCs find each other on the network by themselves (or type the IP yourself).
+- Change where the other PC sits (right / left / above / below) while the program is running, and the other PC adjusts by itself.
+- Copy text on one PC and paste it on the other.
+- Send files and folders both ways: drag and drop, pick them, or press <kbd>Ctrl+Alt+C</kbd> for copied files. Whatever arrives is saved in `Downloads\KM` and copied automatically, ready for <kbd>Ctrl+V</kbd>.
+- The connection is encrypted with your PIN.
+- <kbd>Ctrl+Alt+Q</kbd> brings the mouse and keyboard back to your PC at any time.
+- A tray icon changes colour with the connection status, and KM can start with Windows.
 
-## التسطيب (على الجهازين)
+## Installation (on both PCs)
 
-1. نزّل ملف `KM-Setup` من [صفحة الإصدارات](https://github.com/abanoubnasser1/KM/releases/latest) وفك ضغطه في أي فولدر.
-2. دبل كليك على **`Install KM.cmd`**. بيسطّب KM، ويعمل أيقونة على سطح المكتب وفي Start، ويخليه يشتغل مع الويندوز، ويفتحه.
-   - لو Python مش موجود، بينزّله من python.org ويسطّبه لوحده (من غير صلاحيات أدمن).
-   - لو Python متسطّب أصلًا، تقدر بدل كده تعمل دبل كليك على `setup_km.pyw`.
-3. اكتب **نفس الرقم السري** على الجهازين، واختار مكان الجهاز التاني.
-4. أول مرة الويندوز هيسأل عن الـ Firewall: اختار **Allow** للشبكات الخاصة (Private).
+1. Download `KM-Setup` from the [releases page](https://github.com/abanoubnasser1/KM/releases/latest) and extract it to any folder.
+2. Double-click **`Install KM.cmd`**. It installs KM, adds icons to the desktop and Start menu, sets it to start with Windows, and opens it.
+   - If Python is missing, it is downloaded from python.org and installed for you (no administrator rights needed).
+   - If Python is already installed, you can double-click `setup_km.pyw` instead.
+3. Enter **the same PIN** on both PCs, and choose where the other PC sits.
+4. The first time, Windows asks about the firewall: choose **Allow** for private networks.
 
-لو الويندوز (Smart App Control) منع `Install KM.cmd`، سطّب Python 3.10 أو أحدث (`winget install -e --id Python.Python.3.12`)، وبعدين دبل كليك على `setup_km.pyw`.
+If Windows (Smart App Control) blocks `Install KM.cmd`, install Python 3.10 or newer (`winget install -e --id Python.Python.3.12`), then double-click `setup_km.pyw`.
 
-**للإزالة:** من إعدادات الويندوز، افتح Apps، واختار KM، ودوس Uninstall.
+**To uninstall:** in Windows Settings, open Apps, find KM and choose Uninstall.
 
-البرنامج من غير أي مكتبات خارجية، Python بس. شباك البرنامج بيستخدم WebView2 اللي جاي مع ويندوز 11، ولو مش موجود بيفتح في Microsoft Edge.
+KM uses no external libraries, only Python. Its window uses WebView2, which comes with Windows 11; if that is missing, it opens in Microsoft Edge.
 
-## للمطورين
+## For developers
 
-| الملف | بيعمل إيه |
+| File | What it does |
 |---|---|
-| `KM.pyw` | البرنامج نفسه. بيشغّل الواجهة على `127.0.0.1` برمز عشوائي. |
-| `km_core.py` | الشبكة (TCP على بورت 24860، واكتشاف الأجهزة بـ UDP على 24861)، والتشفير، والتقاط حركة الماوس والكيبورد وإرسالها، ونقل الملفات. |
-| `km_win.py` | رسم الأيقونة، والحافظة، وأيقونة جنب الساعة، والاختصار، واختيار الملفات. |
-| `km_window.py` | شباك من غير إطار بيعرض WebView2 عن طريق ctypes. |
-| `km_page.html` | الواجهة. |
+| `KM.pyw` | The program itself. Serves the interface on `127.0.0.1` with a random token. |
+| `km_core.py` | Networking (TCP on port 24860, device discovery over UDP on 24861), encryption, capturing and sending mouse and keyboard input, and file transfer. |
+| `km_win.py` | Icon drawing, clipboard, tray icon, shortcut and file picking. |
+| `km_window.py` | A frameless window that shows WebView2 through ctypes. |
+| `km_page.html` | The interface. |
 
-**التشفير:** مفتاح PBKDF2 من الرقم السري، ومصافحة HMAC، وتشفير البيانات بـ SHAKE-256، والتأكد من سلامتها بـ BLAKE2b.
+**Encryption:** a PBKDF2 key derived from the PIN, an HMAC handshake, data encrypted with SHAKE-256, and integrity checked with BLAKE2b.
 
-**للتجربة على جهاز واحد:** الأمر ده بيفتح شباك تجريبي بجهاز تاني وهمي:
-
-<div dir="ltr">
+**To try it on one PC:** this command opens a preview window with a simulated second PC:
 
 ```powershell
 python KM.pyw --preview --window
 ```
-
-</div>
-
-</div>
