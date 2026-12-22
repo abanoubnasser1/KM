@@ -35,5 +35,4 @@ One mouse and keyboard for two Windows PCs on the same network.
 - `km_win.py` — icon drawing, clipboard, tray icon, hotkey, file pickers.
 - `km_window.py` — frameless native window hosting WebView2 through ctypes; `km_page.html` — the interface.
 - `KM.pyw` — the app; serves the interface on 127.0.0.1 with a random token.
-- `python test_core.py` — self-test (no real input is touched).
 - `python KM.pyw --preview --window` — demo window with a pretend second PC.
